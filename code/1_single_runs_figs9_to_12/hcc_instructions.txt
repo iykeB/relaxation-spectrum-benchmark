@@ -1,0 +1,116 @@
+================================================================
+COMPLETE HCC WORKFLOW — PINN Spectrum Study (m^n spacing)
+================================================================
+
+STEP 1 — Generate Excel files (MATLAB Online, ~1 minute)
+---------------------------------------------------------
+Run: synthetic_DMA_generator_loop.m
+This produces 11 files: DMA_m2.xlsx, DMA_m3.xlsx, ..., DMA_m100.xlsx
+Download all 11 to your local machine.
+
+
+STEP 2 — Create project folder on HCC Swan
+-------------------------------------------
+SSH into Swan:
+    ssh USER@CLUSTER
+
+Create a new folder:
+    mkdir ~/pinn_spectrum_study
+    cd ~/pinn_spectrum_study
+
+
+STEP 3 — Upload files to HCC  (run from your LOCAL terminal)
+-------------------------------------------------------------
+Upload all 11 Excel files:
+    scp DMA_m2.xlsx DMA_m3.xlsx DMA_m4.xlsx DMA_m5.xlsx \
+        DMA_m7.xlsx DMA_m10.xlsx DMA_m15.xlsx DMA_m20.xlsx \
+        DMA_m30.xlsx DMA_m50.xlsx DMA_m100.xlsx \
+        USER@CLUSTER:~/pinn_spectrum_study/
+
+Upload the four Python and SLURM scripts:
+    scp hcc_cell1_load.py \
+        hcc_cell2_pinn_loop.py \
+        hcc_cell3_plots.py \
+        run_pinn.slurm \
+        USER@CLUSTER:~/pinn_spectrum_study/
+
+Verify everything arrived (run on HCC):
+    ls -lh ~/pinn_spectrum_study/
+    (you should see 11 xlsx files + 4 script files = 15 files total)
+
+
+STEP 4 — Submit the job
+------------------------
+On HCC Swan:
+    cd ~/pinn_spectrum_study
+    sbatch run_pinn.slurm
+
+You will see something like:
+    Submitted batch job 123456
+
+Check job status:
+    squeue -u USER
+
+Job states:
+    PD = pending (waiting for a GPU node)
+    R  = running
+    (blank) = finished
+
+You will receive an email when the job starts and when it ends.
+Expected runtime: 20-40 minutes on a GPU node.
+
+
+STEP 5 — Check output while running (optional)
+-----------------------------------------------
+Watch the live log:
+    tail -f pinn_spectrum_123456.out
+    (replace 123456 with your actual job ID)
+
+Press Ctrl+C to stop watching (does not cancel the job).
+
+
+STEP 6 — Download results to your local machine
+-------------------------------------------------
+Run from your LOCAL terminal:
+    scp USER@CLUSTER:~/pinn_spectrum_study/*.pdf ./
+    scp USER@CLUSTER:~/pinn_spectrum_study/*.png ./
+    scp USER@CLUSTER:~/pinn_spectrum_study/*.pkl ./
+    scp USER@CLUSTER:~/pinn_spectrum_study/*.out ./
+
+Or download everything at once:
+    scp -r USER@CLUSTER:~/pinn_spectrum_study/results/ ./
+
+Output files you will receive:
+    error_vs_spacing.pdf / _600dpi.png / _300dpi.png
+    spectrum_grid.pdf    / _600dpi.png / _300dpi.png
+    modulus_grid.pdf     / _600dpi.png / _300dpi.png
+    all_results.pkl      (for further plotting in Colab if needed)
+    pinn_spectrum_JOBID.out  (full training log with errors table)
+
+
+STEP 7 — If you want to replot in Colab later
+----------------------------------------------
+Download all_results.pkl, then in Colab:
+    import pickle
+    from google.colab import files
+    uploaded = files.upload()   # upload all_results.pkl
+    with open("all_results.pkl","rb") as f:
+        all_results = pickle.load(f)
+    # then run hcc_cell3_plots.py (remove matplotlib.use("Agg") line)
+
+================================================================
+TROUBLESHOOTING
+================================================================
+Job stuck in PD for a long time?
+    Try guest_gpu partition: change #SBATCH --partition=gpu
+    to #SBATCH --partition=guest_gpu in run_pinn.slurm
+
+No GPU detected in output log?
+    Check the .err file: cat pinn_spectrum_JOBID.err
+
+Module not found error?
+    Run interactively to debug:
+        srun --partition=gpu --gres=gpu:1 --mem=16G --pty bash
+        module load tensorflow-gpu/py311/2.17
+        python hcc_cell2_pinn_loop.py
+================================================================

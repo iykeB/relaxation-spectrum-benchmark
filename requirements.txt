@@ -1,0 +1,6 @@
+# Versions used for the published runs (Swan cluster, University of Nebraska-Lincoln)
+tensorflow==2.17.0
+numpy==1.26.4
+scipy==1.15.1
+# analysis and figures (run locally)
+matplotlib>=3.10

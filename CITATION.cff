@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+message: "If you use this code or data, please cite the paper below."
+title: "Relaxation time spectrum benchmark: PINN and Tikhonov inversion of dynamic moduli"
+authors:
+  - family-names: Simeon
+    given-names: Bright
+    affiliation: "University of Nebraska-Lincoln"
+  - family-names: Negahban
+    given-names: Mehrdad
+    affiliation: "University of Nebraska-Lincoln"
+license: MIT
+preferred-citation:
+  type: article
+  title: "Relaxation Time Spectrum Identification in Linear Viscoelasticity: Classical, Analytical, and Data-Driven Methods"
+  authors:
+    - family-names: Simeon
+      given-names: Bright
+    - family-names: Negahban
+      given-names: Mehrdad
+  journal: "Mechanics of Time-Dependent Materials"
+  status: submitted
